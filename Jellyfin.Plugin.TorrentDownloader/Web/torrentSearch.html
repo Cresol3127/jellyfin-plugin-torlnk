@@ -1,0 +1,99 @@
+<div id="torrentSearchPage" data-role="page" class="page type-interior pluginConfigurationPage">
+    <div data-role="content">
+        <div class="content-primary">
+            <h1>Torrent Search</h1>
+            <p>Search with Torlink and send a magnet link to Jellyfin's Torrent Downloader.</p>
+            <form id="torrentSearchForm">
+                <div class="inputContainer">
+                    <input id="torrentSearchQuery" type="search" class="emby-input" maxlength="120" placeholder="Search torrents" required />
+                </div>
+                <div class="selectContainer">
+                    <select id="torrentSearchCategory" class="emby-select">
+                        <option value="movies">Movies</option>
+                        <option value="tv">TV</option>
+                        <option value="anime">Anime</option>
+                        <option value="games">Games</option>
+                    </select>
+                </div>
+                <button type="submit" class="raised button-submit">Search</button>
+            </form>
+            <p id="torrentSearchStatus" role="status" aria-live="polite"></p>
+            <div id="torrentSearchResults"></div>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const page = document.querySelector('#torrentSearchPage');
+    if (!page || page.dataset.initialized) return;
+    page.dataset.initialized = 'true';
+    const form = page.querySelector('#torrentSearchForm');
+    const queryInput = page.querySelector('#torrentSearchQuery');
+    const categoryInput = page.querySelector('#torrentSearchCategory');
+    const status = page.querySelector('#torrentSearchStatus');
+    const results = page.querySelector('#torrentSearchResults');
+    const apiBase = ApiClient.getUrl('api/torrents');
+
+    function formatSize(bytes) {
+        if (!bytes) return 'Size unknown';
+        const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        let value = bytes, index = 0;
+        while (value >= 1024 && index < units.length - 1) { value /= 1024; index++; }
+        return value.toFixed(index ? 1 : 0) + ' ' + units[index];
+    }
+
+    function request(url, method, body) {
+        const options = { url: url, type: method, dataType: 'json' };
+        if (body !== undefined) {
+            options.contentType = 'application/json';
+            options.data = JSON.stringify(body);
+        }
+        return ApiClient.ajax(options);
+    }
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const query = queryInput.value.trim();
+        if (!query) return;
+        status.textContent = 'Searching torrent sources…';
+        results.replaceChildren();
+        try {
+            const url = apiBase + '/search?query=' + encodeURIComponent(query)
+                + '&category=' + encodeURIComponent(categoryInput.value);
+            const data = await request(url, 'GET');
+            const items = Array.isArray(data.results) ? data.results : [];
+            status.textContent = items.length ? items.length + ' result(s). Sources may be unavailable.' : 'No results found.';
+            for (const item of items) {
+                if (!item || typeof item.name !== 'string' || typeof item.magnet !== 'string' || !item.magnet.startsWith('magnet:?')) continue;
+                const card = document.createElement('div');
+                card.className = 'listItem listItem-border';
+                const title = document.createElement('h3');
+                title.textContent = item.name;
+                const details = document.createElement('p');
+                details.textContent = [item.source || 'Torlink', formatSize(item.sizeBytes), (item.seeders || 0) + ' seeders'].join(' · ');
+                const download = document.createElement('button');
+                download.className = 'raised button-submit';
+                download.textContent = 'Download';
+                download.addEventListener('click', async function () {
+                    download.disabled = true;
+                    try {
+                        await request(apiBase + '/download', 'POST', {
+                            torrentSource: item.magnet,
+                            userId: ApiClient.getCurrentUserId()
+                        });
+                        download.textContent = 'Queued';
+                    } catch (error) {
+                        download.disabled = false;
+                        download.textContent = 'Download';
+                        status.textContent = 'Could not queue download. Check the Torrent Downloader settings and logs.';
+                    }
+                });
+                card.append(title, details, download);
+                results.appendChild(card);
+            }
+        } catch (error) {
+            status.textContent = 'Search failed. Torlink may be unavailable or all configured sources may be down.';
+        }
+    });
+})();
+</script>
