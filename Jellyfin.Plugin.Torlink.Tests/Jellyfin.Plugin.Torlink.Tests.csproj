@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
-    <RootNamespace>Jellyfin.Plugin.TorrentDownloader.Tests</RootNamespace>
+    <RootNamespace>Jellyfin.Plugin.Torlink.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Jellyfin.Plugin.TorrentDownloader\Jellyfin.Plugin.TorrentDownloader.csproj" />
+    <ProjectReference Include="..\Jellyfin.Plugin.Torlink\Jellyfin.Plugin.Torlink.csproj" />
   </ItemGroup>
 
 </Project>

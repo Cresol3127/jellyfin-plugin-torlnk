@@ -18,9 +18,9 @@ jobs:
     - uses: actions/checkout@v3
     
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '8.0.x'
+        dotnet-version: '9.0.x'
     
     - name: Restore dependencies
       run: dotnet restore
@@ -28,7 +28,7 @@ jobs:
     - name: Validate Version Consistency
       run: |
         # Extract versions
-        CSPROJ_VERSION=$(grep -o '<Version>[^<]*</Version>' Jellyfin.Plugin.TorrentDownloader/Jellyfin.Plugin.TorrentDownloader.csproj | sed 's/<Version>\(.*\)<\/Version>/\1/')
+        CSPROJ_VERSION=$(grep -o '<Version>[^<]*</Version>' Jellyfin.Plugin.Torlink/Jellyfin.Plugin.Torlink.csproj | sed 's/<Version>\(.*\)<\/Version>/\1/')
         MANIFEST_VERSION=$(jq -r '.version' manifest.json)
         
         echo "Project version: $CSPROJ_VERSION"
@@ -59,7 +59,7 @@ jobs:
       run: dotnet test --configuration Release --no-build --verbosity normal
     
     - name: Publish
-      run: dotnet publish Jellyfin.Plugin.TorrentDownloader/Jellyfin.Plugin.TorrentDownloader.csproj --configuration Release --output ./publish
+      run: dotnet publish Jellyfin.Plugin.Torlink/Jellyfin.Plugin.Torlink.csproj --configuration Release --output ./publish
     
     - name: Create Release Package
       if: startsWith(github.ref, 'refs/tags/')

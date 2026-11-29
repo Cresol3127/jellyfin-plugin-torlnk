@@ -1,8 +1,12 @@
-# Jellyfin Torrent Downloader
+# Jellyfin Torlink Plugin
 
 Search torrents with Torlink, queue downloads from Jellyfin, and automatically
 import completed media into a library. Signed-in users can search and submit
 downloads; download management and plugin settings are administrator-only.
+
+Here, `torlnk` refers to the Torlink command-line project by baairon:
+[github.com/baairon/torlink](https://github.com/baairon/torlink). It is an
+external dependency and must be available on Jellyfin's `PATH`.
 
 ![Torrent Search page](docs/screenshots/torrent-search.png)
 
@@ -32,7 +36,7 @@ downloads; download management and plugin settings are administrator-only.
 2. Build the plugin:
 
    ```sh
-   dotnet publish Jellyfin.Plugin.TorrentDownloader/Jellyfin.Plugin.TorrentDownloader.csproj \
+   dotnet publish Jellyfin.Plugin.Torlink/Jellyfin.Plugin.Torlink.csproj \
      --configuration Release \
      --output ./publish
    ```
@@ -74,6 +78,15 @@ Only download content you are legally permitted to obtain.
 ## Build and test
 
 ```sh
-dotnet build Jellyfin.Plugin.TorrentDownloader.sln --configuration Release
-dotnet test Jellyfin.Plugin.TorrentDownloader.sln --configuration Release
+dotnet build Jellyfin.Plugin.Torlink.sln --configuration Release
+dotnet test Jellyfin.Plugin.Torlink.sln --configuration Release
 ```
+
+## Acknowledgements
+
+This project would not have been possible without
+[Torlink](https://github.com/baairon/torlink).
+
+## AI Usage Disclosure
+
+AI assisted with the coding; the project idea and it's direction are of the author's original work.

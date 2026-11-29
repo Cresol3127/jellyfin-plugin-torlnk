@@ -13,7 +13,7 @@ NC='\033[0m' # No Color
 
 # Paths relative to git root
 GIT_ROOT=$(git rev-parse --show-toplevel)
-CSPROJ_FILE="$GIT_ROOT/Jellyfin.Plugin.TorrentDownloader/Jellyfin.Plugin.TorrentDownloader.csproj"
+CSPROJ_FILE="$GIT_ROOT/Jellyfin.Plugin.Torlink/Jellyfin.Plugin.Torlink.csproj"
 MANIFEST_FILE="$GIT_ROOT/manifest.json"
 
 # Check if files exist
