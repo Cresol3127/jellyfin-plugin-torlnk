@@ -335,6 +335,7 @@ namespace Jellyfin.Plugin.TorrentDownloader.Services
         /// <inheritdoc />
         public async Task LoadStateAsync()
         {
+            var processQueue = false;
             await _lock.WaitAsync().ConfigureAwait(false);
             try
             {
@@ -356,7 +357,7 @@ namespace Jellyfin.Plugin.TorrentDownloader.Services
                             download.Status = DownloadStatus.Queued;
                         }
 
-                        await ProcessQueueAsync().ConfigureAwait(false);
+                        processQueue = true;
                     }
                 }
             }
@@ -367,6 +368,11 @@ namespace Jellyfin.Plugin.TorrentDownloader.Services
             finally
             {
                 _lock.Release();
+            }
+
+            if (processQueue)
+            {
+                await ProcessQueueAsync().ConfigureAwait(false);
             }
         }
 
